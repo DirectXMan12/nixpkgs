@@ -6,17 +6,18 @@
   buildNpmPackage,
   dotnetCorePackages,
   nixosTests,
+  nodejs_22,
 }:
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "kavita";
-  version = "0.8.8.3";
+  version = "0.8.9.1";
 
   src = fetchFromGitHub {
     owner = "kareadita";
     repo = "kavita";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-Va3scgMxcLhqP+s7x/iDneCPZQCF0iOIQAfTJENcvOI=";
+    hash = "sha256-pQuHnhHlctWhh3ZV5Qvi8vBVegwO57GYpwLI3ZReWws=";
   };
 
   backend = buildDotnetModule {
@@ -41,8 +42,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
     projectFile = "API/API.csproj";
     nugetDeps = ./nuget-deps.json;
-    dotnet-sdk = dotnetCorePackages.sdk_9_0;
-    dotnet-runtime = dotnetCorePackages.aspnetcore_9_0;
+    dotnet-sdk = dotnetCorePackages.sdk_10_0;
+    dotnet-runtime = dotnetCorePackages.aspnetcore_10_0;
   };
 
   frontend = buildNpmPackage {
@@ -54,7 +55,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     npmBuildScript = "prod";
     npmFlags = [ "--legacy-peer-deps" ];
     npmRebuildFlags = [ "--ignore-scripts" ]; # Prevent playwright from trying to install browsers
-    npmDepsHash = "sha256-SqW9qeg0CKfVKYsDXmVsnVNmcH7YkaXtXpPjIqGL0i0=";
+    npmDepsHash = "sha256-YCCls05i16EmNEEWVs58BIwjbmUnahlhuR23hkfyWks=";
+    # nodejs_24 breaks due to missing deps errors from `npm ci`, similarly to a
+    # bunch of other packages.
+    nodejs = nodejs_22;
   };
 
   dontBuild = true;
